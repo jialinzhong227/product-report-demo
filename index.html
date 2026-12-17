@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>商品分组报表 · 本地演示</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/xlsx.full.min.js"></script>
+  <script defer src="./report.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>商品报表工具</span></div>
+      <span class="mode">本地模拟</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>商品分组报表</h1>
+      <p>导入商品清单，按分组和日期生成模拟报表。</p>
+    </div>
+    <div class="setup">
+      <section class="card" aria-labelledby="import-title">
+        <div class="card-header section-heading">
+          <div>
+            <h2 id="import-title">导入清单</h2>
+            <p class="hint">建议包含「分组」和「商品编号」两列。</p>
+          </div>
+          <button type="button" id="sample" class="secondary">载入模拟样例</button>
+        </div>
+        <div class="card-body import-body">
+          <label class="upload" id="drop-zone">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="upload-copy">
+              <strong>选择或拖入文件</strong>
+              <span>Excel、CSV、TXT · 最大 5 MB</span>
+            </span>
+            <input id="file" type="file" accept=".xlsx,.xls,.csv,.txt" aria-label="选择商品清单文件">
+          </label>
+          <details class="paste-option">
+            <summary>粘贴表格内容</summary>
+            <label class="sr-only" for="paste">表格内容</label>
+            <textarea id="paste" rows="4" placeholder="分组,商品编号&#10;示例分组,91000001"></textarea>
+            <button type="button" id="parse" class="secondary">导入粘贴内容</button>
+          </details>
+          <p id="import-status" class="status" role="status" hidden></p>
+        </div>
+      </section>
+      <section class="card date-card" aria-labelledby="dates-title">
+        <div class="card-header section-heading">
+          <div>
+            <h2 id="dates-title">报表日期</h2>
+            <p class="hint">为每个分组设置统计日期。</p>
+          </div>
+          <span id="date-count" class="count" hidden></span>
+        </div>
+        <div class="card-body date-body">
+          <p id="dates-empty" class="date-empty">导入后，这里会列出可设置日期的分组。</p>
+          <div id="dates" class="dates"></div>
+        </div>
+        <div class="card-footer">
+          <p class="hint" id="report-status" role="status" hidden></p>
+          <button type="button" id="generate" class="primary" disabled>生成模拟报表 <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </div>
+    <section class="card results" aria-labelledby="results-title">
+      <div class="card-header section-heading">
+        <div>
+          <h2 id="results-title">模拟报表</h2>
+          <p class="hint" id="results-description">预览各分组的阶段统计。</p>
+        </div>
+        <button type="button" id="export" class="secondary" disabled><span aria-hidden="true">↓</span> 导出全部 CSV</button>
+      </div>
+      <div id="results-empty" class="results-empty">
+        <span class="empty-mark" aria-hidden="true"></span>
+        <p>等待生成报表</p>
+        <p class="hint">可以先载入模拟样例体验完整流程。</p>
+      </div>
+      <div id="report-content" class="report-content" hidden>
+        <dl class="metrics" aria-label="最后阶段汇总">
+          <div><dt>导入记录</dt><dd id="metric-input">0</dd></div>
+          <div><dt>已采集</dt><dd id="metric-collected">0</dd></div>
+          <div><dt>已比对</dt><dd id="metric-compared">0</dd></div>
+          <div><dt>已标记</dt><dd id="metric-flagged">0</dd></div>
+        </dl>
+        <div class="table-toolbar">
+          <h3>阶段明细</h3>
+          <label for="group-filter">分组筛选</label>
+          <select id="group-filter"></select>
+        </div>
+        <div id="table-wrap" class="table-wrap" role="region" aria-label="报表明细" tabindex="0" hidden>
+          <table aria-describedby="results-description">
+            <thead>
+              <tr><th scope="col">分组</th><th scope="col">日期</th><th scope="col">阶段</th><th scope="col">导入数</th><th scope="col">已采集</th><th scope="col">已比对</th><th scope="col">已标记</th><th scope="col">采集率</th></tr>
+            </thead>
+            <tbody id="result-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell page-footer">文件在当前浏览器中处理。</footer>
+</body>
+</html>
